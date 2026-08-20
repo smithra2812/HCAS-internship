@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRANSIT — Bus &amp; Train Booking</title>
+<!-- <link rel="stylesheet" href="./index.css"> -->
+<!-- <link rel="" href="./index.js"> -->
+<style>
+  
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --navy: #101a30;
+    --navy-2: #182642;
+    --paper: #f4efe2;
+    --paper-dim: #d9d2bd;
+    --amber: #d9a441;
+    --amber-dim: #a9812f;
+    --green: #4f8f6d;
+    --red: #c0505a;
+    --ink: #f4efe2;
+    --ink-dim: #9aa4bd;
+    --line: #2b3a5c;
+    --radius: 4px;
+    --shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+
+  [data-theme="light"]{
+    --navy: #f4efe2;
+    --navy-2: #eae3cf;
+    --paper: #101a30;
+    --paper-dim: #3a4568;
+    --amber: #a9702a;
+    --amber-dim: #8a5a1f;
+    --ink: #101a30;
+    --ink-dim: #55618a;
+    --line: #d9d2bd;
+    --shadow: 0 20px 50px rgba(0,0,0,0.12);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    background: var(--navy);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height:100vh;
+    transition: background 0.4s ease, color 0.4s ease;
+    padding-bottom: 60px;
+  }
+
+  ::selection{ background: var(--amber); color: var(--navy); }
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 22px 5vw;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size: 1.5rem;
+    letter-spacing: 0.02em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand .dot{ width:10px; height:10px; background:var(--amber); border-radius:50%; display:inline-block;}
+  .brand small{
+    font-family:'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--ink-dim);
+    font-weight:400;
+    letter-spacing: 0.15em;
+    display:block;
+    margin-top:2px;
+  }
+  .theme-toggle{
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.1em;
+    background:none;
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:8px 14px;
+    border-radius: var(--radius);
+    cursor:pointer;
+    transition: all 0.2s ease;
+  }
+  .theme-toggle:hover{ border-color:var(--amber); color:var(--amber); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 60px 5vw 30px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .hero .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.2em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height:1.05;
+    max-width: 16ch;
+    margin-bottom: 14px;
+  }
+  .hero p{
+    color: var(--ink-dim);
+    max-width: 46ch;
+    font-size: 1rem;
+    line-height:1.6;
+  }
+
+  /* ---------- SEARCH PANEL ---------- */
+  .search-panel{
+    margin: -30px 5vw 40px;
+    background: var(--navy-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 26px;
+    position:relative;
+    z-index:5;
+  }
+  .mode-switch{
+    display:flex; gap:8px; margin-bottom:20px;
+  }
+  .mode-switch button{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink-dim);
+    padding:9px 18px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: all 0.2s ease;
+  }
+  .mode-switch button.active{
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--navy);
+    font-weight:700;
+  }
+  .search-fields{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 16px;
+    align-items:end;
+  }
+  .field label{
+    display:block;
+    font-family:'Space Mono', monospace;
+    font-size:0.65rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color: var(--ink-dim);
+    margin-bottom:8px;
+  }
+  .field input, .field select{
+    width:100%;
+    background: var(--navy);
+    border:1px solid var(--line);
+    color: var(--ink);
+    padding: 12px 12px;
+    border-radius: var(--radius);
+    font-family:'Inter', sans-serif;
+    font-size:0.95rem;
+  }
+  .field input:focus, .field select:focus{
+    outline:none;
+    border-color: var(--amber);
+  }
+  .search-btn{
+    background: var(--amber);
+    color: var(--navy);
+    border:none;
+    padding: 13px 26px;
+    border-radius: var(--radius);
+    font-weight:700;
+    font-family:'Space Mono', monospace;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    font-size:0.8rem;
+    cursor:pointer;
+    transition: transform 0.15s ease;
+    white-space:nowrap;
+  }
+  .search-btn:hover{ transform: translateY(-2px); }
+
+  /* ---------- SPLIT-FLAP BOARD ---------- */
+  .board-section{ padding: 10px 5vw 50px; }
+  .board-heading{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:20px;
+    border-bottom:1px solid var(--line);
+    padding-bottom: 14px;
+  }
+  .board-heading h2{
+    font-family:'Fraunces', serif;
+    font-size:1.3rem;
+    font-weight:600;
+  }
+  .board-heading span{
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    color: var(--ink-dim);
+  }
+
+  .board{ display:flex; flex-direction:column; gap:10px; }
+
+  .flap-row{
+    display:grid;
+    grid-template-columns: 90px 1fr 1fr 90px 100px 120px;
+    gap: 14px;
+    align-items:center;
+    background: var(--navy-2);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    cursor:pointer;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+  .flap-row:hover{ border-color: var(--amber); transform: translateX(4px); }
+
+  .flap-cell{
+    font-family:'Space Mono', monospace;
+    overflow:hidden;
+  }
+  .flap-cell .char-strip{
+    display:flex;
+  }
+  .flap-code{ font-size:1rem; font-weight:700; color:var(--amber); }
+  .flap-route{ font-size:0.95rem; }
+  .flap-route small{ display:block; color:var(--ink-dim); font-size:0.65rem; margin-top:3px; letter-spacing:0.05em;}
+  .flap-time{ font-size:1.1rem; font-weight:700; }
+  .flap-status{
+    font-size:0.65rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding: 5px 10px;
+    border-radius: 999px;
+    text-align:center;
+    background: rgba(79,143,109,0.15);
+    color: var(--green);
+    border: 1px solid var(--green);
+  }
+  .flap-price{ font-size:1.1rem; font-weight:700; text-align:right; color:var(--amber); }
+
+  @keyframes flapIn{
+    0%{ transform: rotateX(90deg); opacity:0; }
+    100%{ transform: rotateX(0deg); opacity:1; }
+  }
+  .flap-row{ animation: flapIn 0.5s ease backwards; transform-origin: top; }
+
+  /* ---------- SEAT MAP MODAL ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background: rgba(0,0,0,0.6);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    z-index:100;
+    padding: 4vh 4vw;
+    overflow-y:auto;
+    backdrop-filter: blur(3px);
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    background: var(--navy-2);
+    border:1px solid var(--line);
+    border-radius: 8px;
+    max-width: 900px;
+    width:100%;
+    box-shadow: var(--shadow);
+    animation: riseIn 0.3s ease;
+  }
+  @keyframes riseIn{ from{ transform: translateY(20px); opacity:0;} to{ transform: translateY(0); opacity:1;} }
+
+  .modal-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 22px 26px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .modal-header h3{ font-family:'Fraunces', serif; font-size:1.4rem; }
+  .modal-header p{ font-family:'Space Mono', monospace; font-size:0.75rem; color:var(--ink-dim); margin-top:4px;}
+  .close-btn{
+    background:none; border:1px solid var(--line); color:var(--ink);
+    width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:1.1rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .close-btn:hover{ border-color: var(--red); color:var(--red); }
+
+  .modal-body{ padding: 26px; display:grid; grid-template-columns: 1.2fr 1fr; gap: 30px; }
+
+  .seat-map{ }
+  .coach-label{
+    font-family:'Space Mono', monospace; font-size:0.7rem; letter-spacing:0.1em;
+    color: var(--ink-dim); margin-bottom:14px; text-transform:uppercase;
+  }
+  .seat-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 40px);
+    gap: 10px 14px;
+    justify-content:start;
+  }
+  .seat{
+    width:40px; height:40px;
+    border-radius: 6px 6px 10px 10px;
+    border: 1px solid var(--line);
+    background: var(--navy);
+    color: var(--ink-dim);
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition: all 0.15s ease;
+  }
+  .seat.gap{ background:transparent; border:none; cursor:default; }
+  .seat.booked{ background: rgba(192,80,90,0.15); border-color: var(--red); color: var(--red); cursor:not-allowed; }
+  .seat.available:hover{ border-color: var(--amber); color: var(--amber); transform: translateY(-2px); }
+  .seat.selected{ background: var(--amber); border-color: var(--amber); color: var(--navy); font-weight:700; }
+
+  .legend{ display:flex; gap:18px; margin-top:18px; flex-wrap:wrap; }
+  .legend-item{ display:flex; align-items:center; gap:7px; font-size:0.75rem; color:var(--ink-dim); }
+  .legend-swatch{ width:14px; height:14px; border-radius:4px; border:1px solid var(--line); }
+  .legend-swatch.available{ background:var(--navy); }
+  .legend-swatch.booked{ background: rgba(192,80,90,0.15); border-color:var(--red); }
+  .legend-swatch.selected{ background:var(--amber); border-color:var(--amber); }
+
+  .fare-panel{ border-left: 1px dashed var(--line); padding-left: 30px; }
+  .fare-panel h4{ font-family:'Space Mono', monospace; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:16px;}
+
+  .class-options{ display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+  .class-option{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 12px 14px; border:1px solid var(--line); border-radius: var(--radius);
+    cursor:pointer; transition: border-color 0.2s ease;
+  }
+  .class-option:hover{ border-color: var(--amber); }
+  .class-option.active{ border-color: var(--amber); background: rgba(217,164,65,0.08); }
+  .class-option .name{ font-size:0.9rem; font-weight:600; }
+  .class-option .mult{ font-family:'Space Mono', monospace; font-size:0.7rem; color:var(--ink-dim); }
+
+  .passenger-field{ margin-bottom:18px; }
+  .passenger-field label{ display:block; font-family:'Space Mono', monospace; font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:8px;}
+  .passenger-field input{
+    width:100%; background: var(--navy); border:1px solid var(--line); color:var(--ink);
+    padding: 11px 12px; border-radius: var(--radius); font-family:'Inter', sans-serif;
+  }
+  .passenger-field input:focus{ outline:none; border-color:var(--amber); }
+
+  .fare-breakdown{
+    border-top: 1px dashed var(--line); padding-top: 16px; margin-top:6px;
+  }
+  .fare-line{ display:flex; justify-content:space-between; font-size:0.85rem; color:var(--ink-dim); margin-bottom:8px; }
+  .fare-total{ display:flex; justify-content:space-between; font-family:'Space Mono', monospace; font-weight:700; font-size:1.3rem; color:var(--amber); margin-top:12px; }
+
+  .confirm-btn{
+    width:100%; background: var(--amber); color:var(--navy); border:none;
+    padding: 14px; border-radius: var(--radius); font-weight:700; margin-top:20px;
+    font-family:'Space Mono', monospace; letter-spacing:0.05em; text-transform:uppercase;
+    cursor:pointer; transition: transform 0.15s ease;
+  }
+  .confirm-btn:hover{ transform: translateY(-2px); }
+  .confirm-btn:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+
+  /* ---------- TICKET ---------- */
+  .ticket-overlay{
+    position:fixed; inset:0; background: rgba(0,0,0,0.7);
+    display:none; align-items:center; justify-content:center; z-index:200; padding:4vh 4vw;
+    backdrop-filter: blur(4px);
+  }
+  .ticket-overlay.show{ display:flex; }
+  .ticket{
+    background: var(--paper);
+    color: var(--navy);
+    width: 100%; max-width: 480px;
+    border-radius: 10px;
+    position:relative;
+    box-shadow: var(--shadow);
+    animation: riseIn 0.4s ease;
+    overflow:hidden;
+  }
+  .ticket-top{ padding: 26px 28px 20px; }
+  .ticket-top .row1{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 18px;}
+  .ticket-top .brand-mini{ font-family:'Fraunces', serif; font-weight:700; font-size:1.1rem; }
+  .ticket-top .brand-mini small{ display:block; font-family:'Space Mono', monospace; font-size:0.6rem; color:#6a7290; letter-spacing:0.15em; margin-top:2px;}
+  .ticket-id{ font-family:'Space Mono', monospace; font-size:0.7rem; text-align:right; color:#6a7290; }
+  .ticket-route{ display:flex; align-items:center; justify-content:space-between; margin: 22px 0; }
+  .ticket-route .city{ font-family:'Fraunces', serif; font-size:1.5rem; font-weight:600; }
+  .ticket-route .code{ font-family:'Space Mono', monospace; font-size:0.7rem; color:#6a7290; margin-top:3px;}
+  .ticket-route .arrow{ flex:1; text-align:center; color: var(--amber-dim); font-size:1.3rem; position:relative; }
+  .ticket-route .arrow::before{
+    content:''; position:absolute; left:10%; right:10%; top:50%; border-top:1px dashed #b8b09a;
+  }
+  .ticket-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:16px; margin-top:10px;}
+  .ticket-grid .item label{ display:block; font-family:'Space Mono', monospace; font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; color:#6a7290; margin-bottom:5px;}
+  .ticket-grid .item span{ font-weight:600; font-size:0.95rem; }
+
+  .perforation{
+    position:relative; height:0;
+  }
+  .perforation::before{
+    content:'';
+    position:absolute; top:-1px; left:0; right:0;
+    border-top: 2px dashed #b8b09a;
+  }
+  .perf-circle{
+    position:absolute; width:24px; height:24px; background: var(--navy);
+    border-radius:50%; top:-12px;
+  }
+  .perf-circle.left{ left:-12px; }
+  .perf-circle.right{ right:-12px; }
+
+  .ticket-bottom{ padding: 24px 28px 28px; display:flex; justify-content:space-between; align-items:center; }
+  .ticket-bottom .fare{ font-family:'Space Mono', monospace; font-weight:700; font-size:1.6rem; }
+  .ticket-bottom .fare small{ display:block; font-size:0.6rem; color:#6a7290; font-weight:400; letter-spacing:0.1em; }
+  .barcode{ display:flex; gap:2px; align-items:flex-end; height:36px; }
+  .barcode div{ width:2px; background: var(--navy); }
+
+  .ticket-actions{ display:flex; gap:10px; margin-top:18px; padding: 0 28px 26px;}
+  .ticket-actions button{
+    flex:1; padding: 11px; border-radius: var(--radius); font-family:'Space Mono', monospace;
+    font-size:0.75rem; letter-spacing:0.05em; text-transform:uppercase; cursor:pointer; border:1px solid var(--navy);
+  }
+  .ticket-actions .new-search{ background: var(--navy); color: var(--paper); }
+  .ticket-actions .close-ticket{ background:transparent; color:var(--navy); }
+
+  /* ---------- FOOTER FEATURES ---------- */
+  .features{ padding: 20px 5vw 60px; }
+  .features h2{ font-family:'Fraunces', serif; font-size:1.3rem; margin-bottom:24px; border-bottom:1px solid var(--line); padding-bottom:14px;}
+  .feature-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:20px; }
+  .feature-card{ border:1px solid var(--line); border-radius: var(--radius); padding:20px; background: var(--navy-2); }
+  .feature-card .num{ font-family:'Space Mono', monospace; color:var(--amber); font-size:0.8rem; margin-bottom:10px; }
+  .feature-card h3{ font-family:'Fraunces', serif; font-size:1.05rem; margin-bottom:8px; }
+  .feature-card p{ color:var(--ink-dim); font-size:0.85rem; line-height:1.5; }
+
+  .empty-state{ text-align:center; padding: 40px; color: var(--ink-dim); font-family:'Space Mono', monospace; font-size:0.85rem; }
+
+  @media (max-width: 760px){
+    .search-fields{ grid-template-columns: 1fr 1fr; }
+    .search-btn{ grid-column: span 2; }
+    .flap-row{ grid-template-columns: 1fr 1fr; grid-template-areas: "code status" "route route" "time price"; row-gap:8px;}
+    .flap-code{ grid-area:code; }
+    .flap-status{ grid-area:status; justify-self:end; }
+    .flap-route{ grid-area:route; }
+    .flap-time{ grid-area:time; }
+    .flap-price{ grid-area:price; }
+    .modal-body{ grid-template-columns: 1fr; }
+    .fare-panel{ border-left:none; padding-left:0; border-top:1px dashed var(--line); padding-top:20px; }
+    .ticket-grid{ grid-template-columns: repeat(2,1fr); }
+  }
+
+
+</style>
+</head>
+<body data-theme="dark">
+
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <div>TRANSIT<small>BUS &amp; TRAIN RESERVATIONS</small></div>
+  </div>
+  <button class="theme-toggle" id="themeToggle">☾ DARK</button>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">Departures Board</div>
+  <h1>Book your seat before it flips to booked.</h1>
+  <p>Search live bus and train departures, pick your seat on the map, and get a printable boarding ticket — all in one place.</p>
+</section>
+
+<div class="search-panel">
+  <div class="mode-switch">
+    <button class="active" data-mode="all">All</button>
+    <button data-mode="bus">Bus</button>
+    <button data-mode="train">Train</button>
+  </div>
+  <div class="search-fields">
+    <div class="field">
+      <label>From</label>
+      <input type="text" id="fromInput" placeholder="Chennai" value="Chennai">
+    </div>
+    <div class="field">
+      <label>To</label>
+      <input type="text" id="toInput" placeholder="Bengaluru" value="Bengaluru">
+    </div>
+    <div class="field">
+      <label>Travel Date</label>
+      <input type="date" id="dateInput">
+    </div>
+    <button class="search-btn" id="searchBtn">Search →</button>
+  </div>
+</div>
+
+<section class="board-section">
+  <div class="board-heading">
+    <h2>Available Departures</h2>
+    <span id="resultCount">-- services found</span>
+  </div>
+  <div class="board" id="board"></div>
+</section>
+
+<section class="features">
+  <h2>What makes this build different</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="num">01</div>
+      <h3>Split-flap live board</h3>
+      <p>Results animate in like an airport/station departure board instead of a plain list.</p>
+    </div>
+    <div class="feature-card">
+      <div class="num">02</div>
+      <h3>Interactive seat map</h3>
+      <p>Click real seats — booked ones are locked, available ones highlight and select on click.</p>
+    </div>
+    <div class="feature-card">
+      <div class="num">03</div>
+      <h3>Live fare calculator</h3>
+      <p>Total updates instantly as you change class or add/remove seats — no page reload.</p>
+    </div>
+    <div class="feature-card">
+      <div class="num">04</div>
+      <h3>Printable ticket stub</h3>
+      <p>Confirms into a perforated boarding-pass style ticket with a generated barcode and PNR.</p>
+    </div>
+    <div class="feature-card">
+      <div class="num">05</div>
+      <h3>Day / night theme</h3>
+      <p>One toggle swaps the entire palette, tuned for both light and dark reading.</p>
+    </div>
+    <div class="feature-card">
+      <div class="num">06</div>
+      <h3>Fully responsive</h3>
+      <p>Seat grid, board rows and ticket all reflow cleanly down to mobile width.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SEAT SELECTION MODAL -->
+<div class="overlay" id="seatOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 id="modalRoute">Route</h3>
+        <p id="modalMeta">Details</p>
+      </div>
+      <button class="close-btn" id="closeModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="seat-map">
+        <div class="coach-label">Select your seat</div>
+        <div class="seat-grid" id="seatGrid"></div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch available"></span>Available</div>
+          <div class="legend-item"><span class="legend-swatch booked"></span>Booked</div>
+          <div class="legend-item"><span class="legend-swatch selected"></span>Selected</div>
+        </div>
+      </div>
+      <div class="fare-panel">
+        <h4>Class</h4>
+        <div class="class-options" id="classOptions"></div>
+
+        <div class="passenger-field">
+          <label>Passenger Name</label>
+          <input type="text" id="passengerName" placeholder="Enter full name">
+        </div>
+
+        <h4>Fare Summary</h4>
+        <div class="fare-breakdown">
+          <div class="fare-line"><span>Base fare</span><span id="baseFare">₹0</span></div>
+          <div class="fare-line"><span>Class multiplier</span><span id="classMult">×1.0</span></div>
+          <div class="fare-line"><span>Taxes &amp; fees</span><span id="taxFare">₹0</span></div>
+          <div class="fare-total"><span>Total</span><span id="totalFare">₹0</span></div>
+        </div>
+        <button class="confirm-btn" id="confirmBtn" disabled>Select a seat to continue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKET MODAL -->
+<div class="ticket-overlay" id="ticketOverlay">
+  <div class="ticket" id="ticketCard">
+    <div class="ticket-top">
+      <div class="row1">
+        <div class="brand-mini">TRANSIT<small>BOARDING PASS</small></div>
+        <div class="ticket-id" id="ticketPNR">PNR ------</div>
+      </div>
+      <div class="ticket-route">
+        <div>
+          <div class="city" id="ticketFrom">FROM</div>
+          <div class="code" id="ticketFromCode">----</div>
+        </div>
+        <div class="arrow">✈</div>
+        <div style="text-align:right">
+          <div class="city" id="ticketTo">TO</div>
+          <div class="code" id="ticketToCode">----</div>
+        </div>
+      </div>
+      <div class="ticket-grid">
+        <div class="item"><label>Passenger</label><span id="ticketName">-</span></div>
+        <div class="item"><label>Seat</label><span id="ticketSeat">-</span></div>
+        <div class="item"><label>Class</label><span id="ticketClass">-</span></div>
+        <div class="item"><label>Date</label><span id="ticketDate">-</span></div>
+        <div class="item"><label>Departs</label><span id="ticketTime">-</span></div>
+        <div class="item"><label>Mode</label><span id="ticketMode">-</span></div>
+      </div>
+    </div>
+    <div class="perforation"><div class="perf-circle left"></div><div class="perf-circle right"></div></div>
+    <div class="ticket-bottom">
+      <div class="fare"><small>TOTAL PAID</small><span id="ticketFare">₹0</span></div>
+      <div class="barcode" id="ticketBarcode"></div>
+    </div>
+    <div class="ticket-actions">
+      <button class="new-search" id="newSearchBtn">New Search</button>
+      <button class="close-ticket" id="closeTicketBtn">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+  
+  /* ---------------- DATA ---------------- */
+  const busOperators = ["SwiftLine","MetroExpress","GoldenRoute","SkyCoach","CityHopper"];
+  const trainNames = ["Coastal Express","Deccan Mail","Highland Runner","Riverside Superfast","Capital Link"];
+
+  function randTime(){
+    const h = Math.floor(Math.random()*24).toString().padStart(2,'0');
+    const m = ["00","15","30","45"][Math.floor(Math.random()*4)];
+    return `${h}:${m}`;
+  }
+  function randId(mode, i){
+    return (mode === 'bus' ? 'BS' : 'TR') + (100 + i);
+  }
+
+  let currentResults = [];
+  let selectedTrip = null;
+  let selectedSeat = null;
+  let selectedClass = null;
+
+  function generateResults(from, to, mode){
+    const results = [];
+    const count = 6;
+    for(let i=0;i<count;i++){
+      const isBus = mode === 'all' ? (i % 2 === 0) : mode === 'bus';
+      const name = isBus ? busOperators[i % busOperators.length] : trainNames[i % trainNames.length];
+      const basePrice = isBus ? (300 + Math.floor(Math.random()*400)) : (450 + Math.floor(Math.random()*900));
+      results.push({
+        id: randId(isBus ? 'bus':'train', i),
+        mode: isBus ? 'Bus' : 'Train',
+        name,
+        from, to,
+        time: randTime(),
+        duration: (3 + Math.floor(Math.random()*8)) + 'h ' + (Math.floor(Math.random()*4)*15) + 'm',
+        price: basePrice,
+        seatsLeft: 5 + Math.floor(Math.random()*30)
+      });
+    }
+    return results;
+  }
+
+  function renderBoard(results){
+    const board = document.getElementById('board');
+    const count = document.getElementById('resultCount');
+    board.innerHTML = '';
+    count.textContent = results.length + ' services found';
+
+    if(results.length === 0){
+      board.innerHTML = '<div class="empty-state">No departures match this search. Try different cities.</div>';
+      return;
+    }
+
+    results.forEach((r, idx) => {
+      const row = document.createElement('div');
+      row.className = 'flap-row';
+      row.style.animationDelay = (idx * 0.07) + 's';
+      row.innerHTML = `
+        <div class="flap-cell flap-code">${r.id}</div>
+        <div class="flap-cell flap-route">${r.name}<small>${r.mode.toUpperCase()} · ${r.from} → ${r.to}</small></div>
+        <div class="flap-cell flap-route">${r.duration}<small>DURATION</small></div>
+        <div class="flap-cell flap-time">${r.time}</div>
+        <div class="flap-status">${r.seatsLeft} left</div>
+        <div class="flap-price">₹${r.price}</div>
+      `;
+      row.addEventListener('click', () => openSeatModal(r));
+      board.appendChild(row);
+    });
+  }
+
+  let activeMode = 'all';
+  document.querySelectorAll('.mode-switch button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-switch button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeMode = btn.dataset.mode;
+      runSearch();
+    });
+  });
+
+  function runSearch(){
+    const from = document.getElementById('fromInput').value.trim() || 'Chennai';
+    const to = document.getElementById('toInput').value.trim() || 'Bengaluru';
+    currentResults = generateResults(from, to, activeMode);
+    renderBoard(currentResults);
+  }
+
+  document.getElementById('searchBtn').addEventListener('click', runSearch);
+  document.getElementById('dateInput').valueAsDate = new Date();
+
+  /* ---------------- SEAT MODAL ---------------- */
+  const classes = [
+    { key:'seater', name:'Seater / Non-AC', mult:1.0 },
+    { key:'ac', name:'AC Seater', mult:1.4 },
+    { key:'sleeper', name:'Sleeper', mult:1.8 }
+  ];
+
+  function buildSeatGrid(){
+    const grid = document.getElementById('seatGrid');
+    grid.innerHTML = '';
+    const totalSeats = 32;
+    const bookedSet = new Set();
+    while(bookedSet.size < 8){
+      bookedSet.add(1 + Math.floor(Math.random()*totalSeats));
+    }
+    for(let i=1;i<=totalSeats;i++){
+      if(i % 4 === 3){
+        const gap = document.createElement('div');
+        gap.className = 'seat gap';
+        grid.appendChild(gap);
+      }
+      const seat = document.createElement('div');
+      const label = String(i).padStart(2,'0');
+      seat.textContent = label;
+      seat.dataset.seat = label;
+      if(bookedSet.has(i)){
+        seat.className = 'seat booked';
+      } else {
+        seat.className = 'seat available';
+        seat.addEventListener('click', () => selectSeat(seat));
+      }
+      grid.appendChild(seat);
+    }
+  }
+
+  function selectSeat(seatEl){
+    document.querySelectorAll('.seat.selected').forEach(s => {
+      s.classList.remove('selected');
+      s.classList.add('available');
+    });
+    seatEl.classList.remove('available');
+    seatEl.classList.add('selected');
+    selectedSeat = seatEl.dataset.seat;
+    updateFare();
+  }
+
+  function buildClassOptions(){
+    const wrap = document.getElementById('classOptions');
+    wrap.innerHTML = '';
+    classes.forEach((c, i) => {
+      const el = document.createElement('div');
+      el.className = 'class-option' + (i === 0 ? ' active' : '');
+      el.innerHTML = `<span class="name">${c.name}</span><span class="mult">×${c.mult.toFixed(1)}</span>`;
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.class-option').forEach(o => o.classList.remove('active'));
+        el.classList.add('active');
+        selectedClass = c;
+        updateFare();
+      });
+      wrap.appendChild(el);
+      if(i === 0) selectedClass = c;
+    });
+  }
+
+  function updateFare(){
+    const base = selectedTrip ? selectedTrip.price : 0;
+    const mult = selectedClass ? selectedClass.mult : 1;
+    const subtotal = base * mult;
+    const tax = Math.round(subtotal * 0.08);
+    const total = Math.round(subtotal + tax);
+
+    document.getElementById('baseFare').textContent = '₹' + base;
+    document.getElementById('classMult').textContent = '×' + mult.toFixed(1);
+    document.getElementById('taxFare').textContent = '₹' + tax;
+    document.getElementById('totalFare').textContent = '₹' + total;
+
+    const confirmBtn = document.getElementById('confirmBtn');
+    if(selectedSeat){
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = `Confirm Seat ${selectedSeat} — ₹${total}`;
+    } else {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Select a seat to continue';
+    }
+  }
+
+  function openSeatModal(trip){
+    selectedTrip = trip;
+    selectedSeat = null;
+    document.getElementById('modalRoute').textContent = `${trip.from} → ${trip.to}`;
+    document.getElementById('modalMeta').textContent = `${trip.name} · ${trip.mode} · ${trip.id} · Departs ${trip.time}`;
+    buildSeatGrid();
+    buildClassOptions();
+    updateFare();
+    document.getElementById('seatOverlay').classList.add('show');
+  }
+
+  document.getElementById('closeModal').addEventListener('click', () => {
+    document.getElementById('seatOverlay').classList.remove('show');
+  });
+
+  /* ---------------- TICKET ---------------- */
+  document.getElementById('confirmBtn').addEventListener('click', () => {
+    const name = document.getElementById('passengerName').value.trim() || 'Guest Passenger';
+    const total = document.getElementById('totalFare').textContent;
+    const dateVal = document.getElementById('dateInput').value;
+    const dateDisplay = dateVal ? new Date(dateVal).toDateString() : new Date().toDateString();
+
+    document.getElementById('ticketPNR').textContent = 'PNR ' + Math.random().toString(36).substring(2,8).toUpperCase();
+    document.getElementById('ticketFrom').textContent = selectedTrip.from;
+    document.getElementById('ticketFromCode').textContent = selectedTrip.from.substring(0,3).toUpperCase();
+    document.getElementById('ticketTo').textContent = selectedTrip.to;
+    document.getElementById('ticketToCode').textContent = selectedTrip.to.substring(0,3).toUpperCase();
+    document.getElementById('ticketName').textContent = name;
+    document.getElementById('ticketSeat').textContent = selectedSeat;
+    document.getElementById('ticketClass').textContent = selectedClass.name;
+    document.getElementById('ticketDate').textContent = dateDisplay;
+    document.getElementById('ticketTime').textContent = selectedTrip.time;
+    document.getElementById('ticketMode').textContent = selectedTrip.mode + ' · ' + selectedTrip.id;
+    document.getElementById('ticketFare').textContent = total;
+
+    const barcode = document.getElementById('ticketBarcode');
+    barcode.innerHTML = '';
+    for(let i=0;i<28;i++){
+      const bar = document.createElement('div');
+      const h = 10 + Math.floor(Math.random()*26);
+      bar.style.height = h + 'px';
+      bar.style.width = (Math.random() > 0.7 ? '3px' : '2px');
+      barcode.appendChild(bar);
+    }
+
+    document.getElementById('seatOverlay').classList.remove('show');
+    document.getElementById('ticketOverlay').classList.add('show');
+  });
+
+  document.getElementById('closeTicketBtn').addEventListener('click', () => {
+    document.getElementById('ticketOverlay').classList.remove('show');
+  });
+  document.getElementById('newSearchBtn').addEventListener('click', () => {
+    document.getElementById('ticketOverlay').classList.remove('show');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  /* ---------------- THEME TOGGLE ---------------- */
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    const body = document.body;
+    const isDark = body.getAttribute('data-theme') === 'dark';
+    body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeToggle.textContent = isDark ? '☀ LIGHT' : '☾ DARK';
+  });
+
+  /* ---------------- INIT ---------------- */
+  runSearch();
+
+
+</script>
+
+</body>
+</html>
